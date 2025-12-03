@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Surprise Gift Box</title>
+  <style>
+    :root{
+      --bg1:#0f172a; /* deep navy */
+      --bg2:#2b1055; /* purple */
+      --accent:#ff5c8a; /* pink */
+      --accent2:#ffd166; /* gold */
+      --card:#ffffff;
+      --glass: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1000px 600px at 10% 10%, rgba(255,92,138,0.08), transparent),
+                  linear-gradient(120deg,var(--bg1),var(--bg2));
+      color:var(--card);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+    .scene{
+      width:100%;
+      max-width:980px;
+      min-height:560px;
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+
+    @media (max-width:768px){
+      .scene{min-height:500px}
+    }
+
+    @media (max-width:520px){
+      .scene{min-height:auto;padding-top:80px}
+    }
+
+    /* Decorative header text */
+    .title{
+      position:absolute;
+      top:28px;
+      left:28px;
+      font-weight:600;
+      letter-spacing:0.6px;
+      font-size:18px;
+      color:rgba(255,255,255,0.9);
+    }
+
+    .subtitle{
+      position:absolute;
+      top:56px;
+      left:28px;
+      font-size:13px;
+      color:rgba(255,255,255,0.6);
+    }
+
+    /* Box container */
+    .box-wrap{
+      width:320px;
+      height:320px;
+      position:relative;
+      perspective:1200px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    @media (max-width:768px){
+      .box-wrap{width:280px;height:280px}
+    }
+
+    @media (max-width:520px){
+      .box-wrap{width:240px;height:240px}
+    }
+
+    @media (max-width:380px){
+      .box-wrap{width:200px;height:200px}
+    }
+
+    .box {
+      width:230px;
+      height:200px;
+      position:relative;
+      transform-style:preserve-3d;
+      transition: transform 900ms cubic-bezier(.2,.9,.3,1);
+    }
+
+    /* bottom part */
+    .box .base{
+      width:100%;
+      height:70%;
+      background:linear-gradient(180deg,#6b0f8b,#3023ae);
+      border-radius:12px;
+      box-shadow: 0 18px 30px rgba(2,6,23,0.6), inset 0 -8px 24px rgba(0,0,0,0.25);
+      position:relative;
+      overflow:hidden;
+      transform-origin:50% 100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* ribbon */
+    .ribbon-vertical{
+      position:absolute;
+      left:45%;
+      top:0;
+      width:40px;
+      height:200%;
+      background:linear-gradient(180deg,#ffd166,#ff5c8a);
+      transform:translateX(-50%);
+      box-shadow: 0 6px 14px rgba(255,92,138,0.12);
+      z-index:2;
+      border-radius:6px;
+      mix-blend-mode:overlay;
+      pointer-events:none;
+    }
+
+    .ribbon-horizontal{
+      position:absolute;
+      top:42%;
+      left:-6%;
+      width:120%;
+      height:34px;
+      background:linear-gradient(90deg,#ff5c8a,#ffd166);
+      border-radius:18px;
+      transform-origin:center;
+      z-index:2;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      pointer-events:none;
+    }
+
+    /* lid */
+    .box .lid{
+      width:100%;
+      height:50%;
+      background:linear-gradient(180deg,#ff6fa3,#ff9bb0);
+      border-radius:12px 12px 6px 6px;
+      position:absolute;
+      top:-6%;
+      left:0;
+      transform-origin:50% 90%;
+      transform:rotateX(0deg);
+      backface-visibility:hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      transition: transform 900ms cubic-bezier(.2,.9,.3,1);
+      z-index:5;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .bow{
+      width:78px;
+      height:38px;
+      position:relative;
+      transform:translateY(-6px);
+    }
+    .bow:before, .bow:after{
+      content:"";
+      position:absolute;
+      top:0;
+      width:36px;
+      height:34px;
+      border-radius:18px 6px 6px 18px;
+      background:linear-gradient(90deg,#ffd166,#ff5c8a);
+      box-shadow: 0 6px 10px rgba(0,0,0,0.12);
+    }
+    .bow:before{left:0; transform:rotate(-18deg)}
+    .bow:after{right:0; transform:rotate(18deg)}
+    .bow .knot{
+      position:absolute;
+      left:50%;
+      top:8px;
+      transform:translateX(-50%);
+      width:26px;height:22px;border-radius:8px;
+      background:linear-gradient(180deg,#ff5c8a,#ffd166);
+      box-shadow: 0 6px 10px rgba(0,0,0,0.12);
+    }
+
+    /* open state */
+    .box.open .lid{
+      transform:rotateX( -140deg) translateY(-34px);
+      transition: transform 1000ms cubic-bezier(.05,.9,.08,1);
+    }
+    .box.open .base{
+      transform:translateY(8px) scale(0.98);
+    }
+
+    /* Button */
+    .open-btn{
+      margin-top:24px;
+      display:inline-block;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      color:#08101a;
+      font-weight:700;
+      padding:12px 20px;
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      box-shadow:0 10px 30px rgba(255,92,138,0.14);
+      transition: transform 200ms ease, box-shadow 200ms ease;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .open-btn:active{transform:translateY(2px)}
+    .open-btn:hover{box-shadow:0 12px 35px rgba(255,92,138,0.2)}
+    
+    @media (max-width:520px){
+      .open-btn{margin-top:20px;padding:10px 16px;font-size:13px}
+    }
+
+    /* message card */
+    .message-card{
+      position:absolute;
+      bottom:36px;
+      right:36px;
+      width:340px;
+      max-width:calc(100% - 72px);
+      background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.04));
+      border-radius:14px;
+      padding:18px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      transform:translateY(18px) scale(0.98);
+      opacity:0;
+      transition:all 700ms cubic-bezier(.2,.9,.3,1) 1100ms;
+      backdrop-filter: blur(6px);
+      color:rgba(255,255,255,0.95);
+    }
+    .message-card.show{
+      opacity:1; transform:translateY(0) scale(1);
+    }
+
+    .message-card h3{margin:0 0 8px 0;font-size:18px}
+    .message-card p{margin:0;font-size:15px;line-height:1.45;color:rgba(255,255,255,0.88)}
+
+    @media (max-width:768px){
+      .message-card{width:85%;right:auto;left:50%;transform:translateX(-50%) translateY(18px) scale(0.98)}
+    }
+
+    @media (max-width:520px){
+      .message-card{width:90%;bottom:auto;right:auto;top:calc(100% + 100px);padding:16px}
+      .message-card h3{font-size:20px}
+      .message-card p{font-size:14px}
+    }
+
+    /* confetti canvas full-screen */
+    #confettiCanvas{
+      position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:50;
+    }
+
+    /* balloons */
+    .balloon{
+      position:absolute;
+      bottom:-160px;
+      width:72px;
+      height:96px;
+      border-radius:60% 60% 50% 50%;
+      display:flex;align-items:center;justify-content:center;
+      transform-origin:center bottom;
+      animation: floatUp linear infinite;
+      box-shadow:0 10px 20px rgba(0,0,0,0.2);
+      z-index:40;
+    }
+    .balloon::after{
+      content:"";
+      position:absolute;bottom:-36px;height:36px;width:2px;background:rgba(255,255,255,0.14);
+    }
+    @keyframes floatUp{
+      0%{transform:translateY(0) rotate(-4deg)}
+      50%{transform:translateY(-18vh) rotate(4deg)}
+      100%{transform:translateY(-40vh) rotate(-6deg);}    
+    }
+
+    /* photo reveal */
+    .photo{
+      width:230px;height:140px;border-radius:10px;object-fit:cover;display:block;margin:12px auto 0;opacity:0;transform:translateY(12px) scale(0.98);transition:all 700ms ease 1.2s;box-shadow:0 8px 20px rgba(2,6,23,0.5);
+    }
+    .photo.show{opacity:1; transform:translateY(0) scale(1)}
+
+    /* small screens */
+    @media (max-width:520px){
+      body{padding:16px}
+      .scene{min-height:auto;padding:80px 0 0}
+      .title{top:12px;left:12px;font-size:16px}
+      .subtitle{top:36px;left:12px;font-size:11px}
+      .box-wrap{width:240px;height:240px}
+      .box{width:180px;height:160px}
+      .message-card{width:90%;left:50%;transform:translateX(-50%) translateY(18px) scale(0.98);bottom:auto;top:calc(100% + 100px);right:auto}
+      .message-card h3{font-size:20px}
+      .message-card p{font-size:14px}
+      .open-btn{padding:10px 16px;font-size:13px}
+      .photo{width:200px;height:120px;margin:10px auto 0}
+    }
+    @media (max-width:380px){
+      .box-wrap{width:200px;height:200px}
+      .box{width:160px;height:140px}
+      .box .base{height:65%}
+      .box .lid{height:48%}
+      .ribbon-vertical{width:32px}
+      .ribbon-horizontal{height:28px}
+      .bow{width:68px;height:32px}
+      .message-card{width:95%;top:calc(100% + 90px)}
+      .message-card h3{font-size:18px}
+      .message-card p{font-size:13px}
+      .open-btn{padding:8px 14px;font-size:12px}
+    }
+ .message-card{
+       margin-left: -131px;
+        margin-top: -248px;
+ }
+
+
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="title">Box Khol buggudi...😁😁</div>
+    <div class="subtitle">Click kar Box te tere vaste surprise aa 😚😚!</div>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <div class="box-wrap" id="boxWrap">
+      <div class="box" id="box">
+        <div class="lid" aria-hidden="true">
+          <div class="bow"><div class="knot"></div></div>
+        </div>
+        <div class="base">
+          <div class="ribbon-vertical"></div>
+          <div class="ribbon-horizontal"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px;position:absolute;bottom:-84px;">
+        <button class="open-btn" id="openBtn">Open the Gift 🎁</button>
+      </div>
+    </div>
+
+    <div class="message-card" id="msgCard">
+      <h3 style="font-size:26px;font-weight:700;text-shadow:0 0 12px rgba(255,215,0,0.55),0 0 22px rgba(255,92,138,0.55);letter-spacing:0.6px;text-align:center;">💖 hello Motti...... 💖</h3>
+      <p id="typewriter" style="font-size:18px;text-align:center;"></p>
+      <!-- <img id="photo" class="photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='460' height='280'><rect width='100%' height='100%' fill='%23ffe6f0'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='24' fill='%238a2be2'>Your Photo Here</text></svg>" alt="Photo"> -->
+    </div>
+
+  </div>
+
+  <script>
+    // Elements
+    const box = document.getElementById('box');
+    const openBtn = document.getElementById('openBtn');
+    const msgCard = document.getElementById('msgCard');
+    const typeEl = document.getElementById('typewriter');
+    const photo = document.getElementById('photo');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext ? confettiCanvas.getContext('2d') : null;
+
+    // Resize canvas
+    function resizeCanvas(){
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Typewriter message
+    const messageLines = ["hello Motti......"];
+
+    function typeWriter(text, el, speed=35, cb){
+      el.textContent = '';
+      let i=0;
+      function step(){
+        if(i<text.length){
+          el.textContent += text.charAt(i);
+          i++;
+          setTimeout(step, speed);
+        }else{ if(cb) cb(); }
+      }
+      step();
+    }
+
+    // Confetti system
+    const confettiPieces = [];
+    const colors = ['#ff4d7e','#ffd166','#ffc6e3','#7be0c9','#ffd7a8','#c4a7ff'];
+    function spawnConfetti(x,y){
+      for(let i=0;i<40;i++){
+        confettiPieces.push({
+          x: x + (Math.random()-0.5)*60,
+          y: y + (Math.random()-0.5)*60,
+          vx: (Math.random()-0.5)*8,
+          vy: -Math.random()*6 - 2,
+          size: Math.random()*8 + 6,
+          rot: Math.random()*360,
+          vr: (Math.random()-0.5)*10,
+          color: colors[Math.floor(Math.random()*colors.length)],
+          life: Math.random()*80 + 80
+        });
+      }
+    }
+
+    function updateConfetti(){
+      if(!ctx) return;
+      ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+      for(let i=confettiPieces.length-1;i>=0;i--){
+        const p = confettiPieces[i];
+        p.vy += 0.18; // gravity
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life -= 1;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2,-p.size/2, p.size, p.size*0.6);
+        ctx.restore();
+        if(p.life<=0 || p.y>confettiCanvas.height+60) confettiPieces.splice(i,1);
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    // Balloons
+    function createBalloon(xPercent, color, delay){
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = xPercent + '%';
+      b.style.background = color;
+      b.style.animationDuration = (6 + Math.random()*6) + 's';
+      b.style.animationDelay = (delay||0) + 's';
+      document.body.appendChild(b);
+      // remove after animation
+      setTimeout(()=> b.remove(), 12000);
+    }
+
+    // Open action
+    let opened = false;
+    function openGift(e){
+      if(opened) return;
+      opened = true;
+      box.classList.add('open');
+
+      // spawn confetti around box center
+      const rect = box.getBoundingClientRect();
+      const cx = rect.left + rect.width/2 + (Math.random()-0.5)*40;
+      const cy = rect.top + rect.height/2 - 20;
+      spawnConfetti(cx, cy);
+      spawnConfetti(cx-40, cy+10);
+      spawnConfetti(cx+40, cy+10);
+
+      // more bursts
+      setTimeout(()=> spawnConfetti(cx, cy), 300);
+      setTimeout(()=> spawnConfetti(cx, cy), 700);
+
+      // balloons
+      createBalloon(18, 'linear-gradient(180deg,#ff9bb0,#ff5c8a)', 0.2);
+      createBalloon(40, 'linear-gradient(180deg,#ffd166,#ffcc7b)', 0.6);
+      createBalloon(62, 'linear-gradient(180deg,#7be0c9,#3db6a4)', 0.4);
+      createBalloon(78, 'linear-gradient(180deg,#c4a7ff,#8a6bff)', 0.8);
+
+      // reveal message and photo
+      setTimeout(()=>{ msgCard.classList.add('show'); }, 850);
+      // typewriter sequential
+      setTimeout(()=> typeWriter(messageLines[0], typeEl, 28, ()=>{
+        setTimeout(()=>{
+          typeEl.textContent += '\n\n';
+          typeWriter(messageLines[1], typeEl, 28, ()=>{
+            setTimeout(()=> typeWriter('\n\n' + messageLines[2], typeEl, 28), 600);
+          });
+        },400);
+      }), 1050);
+
+      // show photo
+      setTimeout(()=> photo.classList.add('show'), 1600);
+
+      // repeated confetti bursts while open
+      let burst = 0;
+      const burstInterval = setInterval(()=>{
+        if(burst++ > 6) { clearInterval(burstInterval); return; }
+        spawnConfetti(cx + (Math.random()-0.5)*140, cy - 20 - burst*6);
+      }, 260);
+
+      // optional: play sound (uncomment and supply your audio)
+      // const s = new Audio('path/to/sound.mp3'); s.play();
+    }
+
+    box.addEventListener('click', openGift);
+    openBtn.addEventListener('click', openGift);
+
+    // Allow keyboard enter/space on button
+    openBtn.addEventListener('keydown', (ev)=>{
+      if(ev.key==='Enter' || ev.key===' ') openGift();
+    });
+
+    // Optional: let user replace photo by clicking the photo area
+    photo.style.cursor = 'pointer';
+    photo.title = 'Click to replace photo';
+    photo.addEventListener('click', ()=>{
+      const url = prompt('Paste image URL (public link) or leave blank to cancel');
+      if(url) photo.src = url;
+    });
+
+  </script>
+</body>
+</html>
